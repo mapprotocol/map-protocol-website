@@ -6,6 +6,7 @@ import { useTranslation } from "next-i18next";
 import Decimal from "decimal.js";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { getPublicClient, getWalletClient } from "@wagmi/core";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
@@ -42,6 +43,15 @@ const MAPO_OMNI_ADDRESS = "0x7046933234A82AF77F14625e8d0fA9Bcc5044a7E";
 const MAPO_TOKEN_ICON = "/images/logo-h5.png";
 const ROUTE_TYPE = "exactIn";
 const ENTRANCE = "Butter+";
+const OPERATING_HOURS_NOTICE =
+  "MAPO Bridge is available daily from 10:00 to 23:00 (GMT+8). Please complete your cross-chain transactions within these operating hours.";
+
+// Outside operating hours the router closes the route by demanding an absurd minimum,
+// which surfaces as "Insufficient amount to cover fee, at least <huge> is needed".
+const isOutsideOperatingHours = (now = new Date()) => {
+  const hourGmt8 = (now.getUTCHours() + 8) % 24;
+  return hourGmt8 < 10 || hourGmt8 >= 23;
+};
 const DECIMALS = 18;
 const DEFAULT_SLIPPAGE_BPS = "200";
 const MAPSCAN_URL = process.env.NEXT_PUBLIC_MAPSCAN_URL || "https://maposcan.io";
@@ -229,6 +239,12 @@ const getErrorMessage = (error: unknown) => {
 
   if (lowerMessage.includes("user rejected")) {
     return "Request rejected in wallet.";
+  }
+  if (
+    lowerMessage.includes("insufficient amount to cover fee") &&
+    isOutsideOperatingHours()
+  ) {
+    return OPERATING_HOURS_NOTICE;
   }
   if (lowerMessage.includes("insufficient funds")) {
     return "Insufficient funds for this transaction.";
@@ -718,6 +734,10 @@ function MapoBridgeContent() {
               Bridge MAPO between MAP Protocol, BSC, and Ethereum
             </h1>
             <p className={styles.description}>Dedicated MAPO routes only.</p>
+            <div className={styles.hoursNotice}>
+              <AccessTimeIcon fontSize="small" />
+              <span>{OPERATING_HOURS_NOTICE}</span>
+            </div>
             <div className={styles.assetWrap}>
               <Image
                 src="/images/map-coin-swap.png"

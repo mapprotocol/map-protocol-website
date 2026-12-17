@@ -44,6 +44,26 @@
     line-height: 1.55;
 }
 
+.hoursNotice {
+    max-width: 580px;
+    margin-top: 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: #7a4a00;
+    background: #fff6e0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.hoursNotice svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
 .assetWrap {
     margin-top: 26px;
     width: min(100%, 430px);
