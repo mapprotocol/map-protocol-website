@@ -409,6 +409,15 @@ function MapoBridgeContent() {
   const [status, setStatus] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [lastTxHash, setLastTxHash] = useState("");
+  // Decided in the browser (not during SSR) and re-checked every minute so the
+  // notice appears at 23:00 and disappears at 10:00 GMT+8 without a reload.
+  const [showHoursNotice, setShowHoursNotice] = useState(false);
+  useEffect(() => {
+    const update = () => setShowHoursNotice(isOutsideOperatingHours());
+    update();
+    const timer = setInterval(update, 60_000);
+    return () => clearInterval(timer);
+  }, []);
   const { address: account, isConnected } = useAccount();
   const { t } = useTranslation("common");
   const walletChainId = useChainId();
@@ -734,10 +743,12 @@ function MapoBridgeContent() {
               Bridge MAPO between MAP Protocol, BSC, and Ethereum
             </h1>
             <p className={styles.description}>Dedicated MAPO routes only.</p>
-            <div className={styles.hoursNotice}>
-              <AccessTimeIcon fontSize="small" />
-              <span>{OPERATING_HOURS_NOTICE}</span>
-            </div>
+            {showHoursNotice && (
+              <div className={styles.hoursNotice}>
+                <AccessTimeIcon fontSize="small" />
+                <span>{OPERATING_HOURS_NOTICE}</span>
+              </div>
+            )}
             <div className={styles.assetWrap}>
               <Image
                 src="/images/map-coin-swap.png"
