@@ -28,7 +28,7 @@
     "core-js": "^3.49.0",
     "gray-matter": "^4.0.3",
     "i18next": "^23.7.6",
-    "next": "13.5.6",
+    "next": "13.5.11",
     "next-i18next": "^15.0.0",
     "next-mdx-remote": "^6.0.0",
     "react": "^18",
