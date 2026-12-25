@@ -655,3 +655,13 @@
         padding-bottom: 32px;
     }
 }
+
+/* Closed notice: declared last so it also overrides the .bridgeSection media queries. */
+.bridgeClosed {
+    min-height: calc(100vh - 68px);
+    grid-template-columns: 1fr;
+    align-content: center;
+    justify-items: center;
+    gap: 0;
+    text-align: center;
+}

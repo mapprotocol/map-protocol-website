@@ -43,6 +43,9 @@ const MAPO_OMNI_ADDRESS = "0x7046933234A82AF77F14625e8d0fA9Bcc5044a7E";
 const MAPO_TOKEN_ICON = "/images/logo-h5.png";
 const ROUTE_TYPE = "exactIn";
 const ENTRANCE = "Butter+";
+// The bridge is closed: /bridge only renders the notice below and the bridge UI
+// (wallet, quotes, transactions) is never mounted. Set to false to restore it.
+const BRIDGE_CLOSED = true;
 const OPERATING_HOURS_NOTICE =
   "MAPO Bridge is available daily from 10:00 to 23:00 (GMT+8). Please complete your cross-chain transactions within these operating hours.";
 
@@ -388,10 +391,33 @@ const getRouteOutput = (route: RouteData | null) => {
 export default function MapoBridge(
   _props: InferGetServerSidePropsType<typeof getServerSideProps>,
 ) {
+  if (BRIDGE_CLOSED) {
+    return <BridgeClosedNotice />;
+  }
+
   return (
     <BridgeWalletProviders>
       <MapoBridgeContent />
     </BridgeWalletProviders>
+  );
+}
+
+function BridgeClosedNotice() {
+  return (
+    <>
+      <CustomHead title="MAPO Bridge - Map Protocol" />
+      <Header />
+      <main className={styles.page}>
+        <section className={`${styles.bridgeSection} ${styles.bridgeClosed}`}>
+          <div className={styles.kicker}>MAPO Bridge</div>
+          <h1 className={styles.title}>The bridge has been closed.</h1>
+          <p className={styles.description} lang="zh">
+            跨链桥已关闭
+          </p>
+        </section>
+      </main>
+      <Footer />
+    </>
   );
 }
 
