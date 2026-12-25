@@ -64,6 +64,39 @@
     margin-top: 1px;
 }
 
+.suspendedNotice {
+    max-width: 580px;
+    margin-top: 20px;
+    padding: 16px 18px;
+    border: 1px solid #f0cf8a;
+    border-radius: 8px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: #7a4a00;
+    background: #fff6e0;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.suspendedNotice svg {
+    flex-shrink: 0;
+}
+
+.suspendedNotice p {
+    margin: 0;
+}
+
+.suspendedNotice p + p {
+    margin-top: 8px;
+}
+
+.suspendedNotice p:first-child {
+    font-size: 17px;
+    font-weight: 800;
+}
+
 .assetWrap {
     margin-top: 26px;
     width: min(100%, 430px);
@@ -306,6 +339,11 @@
     box-sizing: border-box;
     outline: 0;
     font-size: 14px;
+}
+
+.amountInput:disabled,
+.receiverInput:disabled {
+    cursor: not-allowed;
 }
 
 .receiverInput:focus,
@@ -654,14 +692,4 @@
         padding-top: 12px;
         padding-bottom: 32px;
     }
-}
-
-/* Closed notice: declared last so it also overrides the .bridgeSection media queries. */
-.bridgeClosed {
-    min-height: calc(100vh - 68px);
-    grid-template-columns: 1fr;
-    align-content: center;
-    justify-items: center;
-    gap: 0;
-    text-align: center;
 }
