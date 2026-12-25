@@ -43,9 +43,14 @@ const MAPO_OMNI_ADDRESS = "0x7046933234A82AF77F14625e8d0fA9Bcc5044a7E";
 const MAPO_TOKEN_ICON = "/images/logo-h5.png";
 const ROUTE_TYPE = "exactIn";
 const ENTRANCE = "Butter+";
-// The bridge is closed: /bridge only renders the notice below and the bridge UI
-// (wallet, quotes, transactions) is never mounted. Set to false to restore it.
-const BRIDGE_CLOSED = true;
+// While true, the page shows SUSPENDED_NOTICE and the bridge panel stays visible
+// but cannot quote or send a transaction. Set to false to reopen the bridge.
+const BRIDGE_SUSPENDED = true;
+const SUSPENDED_NOTICE = [
+  "MAPO Bridge is temporarily suspended for maintenance.",
+  "Please refrain from initiating any cross-chain transactions until further notice.",
+  "Stay tuned to our official channels for further updates. Thank you for your patience and understanding.",
+];
 const OPERATING_HOURS_NOTICE =
   "MAPO Bridge is available daily from 10:00 to 23:00 (GMT+8). Please complete your cross-chain transactions within these operating hours.";
 
@@ -391,33 +396,10 @@ const getRouteOutput = (route: RouteData | null) => {
 export default function MapoBridge(
   _props: InferGetServerSidePropsType<typeof getServerSideProps>,
 ) {
-  if (BRIDGE_CLOSED) {
-    return <BridgeClosedNotice />;
-  }
-
   return (
     <BridgeWalletProviders>
       <MapoBridgeContent />
     </BridgeWalletProviders>
-  );
-}
-
-function BridgeClosedNotice() {
-  return (
-    <>
-      <CustomHead title="MAPO Bridge - Map Protocol" />
-      <Header />
-      <main className={styles.page}>
-        <section className={`${styles.bridgeSection} ${styles.bridgeClosed}`}>
-          <div className={styles.kicker}>MAPO Bridge</div>
-          <h1 className={styles.title}>The bridge has been closed.</h1>
-          <p className={styles.description} lang="zh">
-            跨链桥已关闭
-          </p>
-        </section>
-      </main>
-      <Footer />
-    </>
   );
 }
 
@@ -470,7 +452,11 @@ function MapoBridgeContent() {
     return new Decimal(sourceBalance || "0").gte(new Decimal(amount || "0"));
   }, [amount, balanceReady, sourceBalance]);
   const bridgeDisabled =
-    submitting || loadingRoute || balanceLoading || !balanceReady;
+    BRIDGE_SUSPENDED ||
+    submitting ||
+    loadingRoute ||
+    balanceLoading ||
+    !balanceReady;
   const pairButtonsDisabled = isConnected && (balanceLoading || !balanceReady);
 
   const walletOnSourceChain = walletChainId === Number(fromChain.id);
@@ -618,6 +604,8 @@ function MapoBridgeContent() {
   };
 
   const handleBridge = async () => {
+    if (BRIDGE_SUSPENDED) return;
+
     try {
       setSubmitting(true);
       setStatus("");
@@ -769,11 +757,22 @@ function MapoBridgeContent() {
               Bridge MAPO between MAP Protocol, BSC, and Ethereum
             </h1>
             <p className={styles.description}>Dedicated MAPO routes only.</p>
-            {showHoursNotice && (
-              <div className={styles.hoursNotice}>
-                <AccessTimeIcon fontSize="small" />
-                <span>{OPERATING_HOURS_NOTICE}</span>
+            {BRIDGE_SUSPENDED ? (
+              <div className={styles.suspendedNotice} role="status">
+                <ErrorOutlineIcon />
+                <div>
+                  {SUSPENDED_NOTICE.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
               </div>
+            ) : (
+              showHoursNotice && (
+                <div className={styles.hoursNotice}>
+                  <AccessTimeIcon fontSize="small" />
+                  <span>{OPERATING_HOURS_NOTICE}</span>
+                </div>
+              )
             )}
             <div className={styles.assetWrap}>
               <Image
@@ -936,6 +935,7 @@ function MapoBridgeContent() {
                 className={styles.amountInput}
                 inputMode="decimal"
                 placeholder="0.0"
+                disabled={BRIDGE_SUSPENDED}
                 value={amount}
                 onChange={(event) =>
                   setAmount(event.target.value.replace(/[^\d.]/g, ""))
@@ -975,6 +975,7 @@ function MapoBridgeContent() {
               id="mapo-receiver"
               className={styles.receiverInput}
               placeholder="0x..."
+              disabled={BRIDGE_SUSPENDED}
               value={receiver}
               onChange={(event) => setReceiver(event.target.value)}
             />
@@ -1080,7 +1081,11 @@ function MapoBridgeContent() {
               disabled={bridgeDisabled}
               type="button"
             >
-              {submitting ? "Processing..." : "Bridge MAPO"}
+              {BRIDGE_SUSPENDED
+                ? "Temporarily suspended"
+                : submitting
+                  ? "Processing..."
+                  : "Bridge MAPO"}
             </button>
           </div>
         </section>
